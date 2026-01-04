@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Clinic Chatbot</title>
+</head>
+<body>
+    <h1>Clinic Chatbot</h1>
+    <div id="chat" style="border:1px solid #ccc; padding:10px; height:300px; overflow:auto;"></div>
+    <input id="msg" placeholder="Type a message..." />
+    <button onclick="send()">Send</button>
+
+    <script>
+        const session_id = "user123";  // simple fixed session for now
+
+        async function send() {
+            const text = document.getElementById("msg").value;
+            const chatDiv = document.getElementById("chat");
+            chatDiv.innerHTML += "<p><b>You:</b> " + text + "</p>";
+            document.getElementById("msg").value = "";
+
+            const res = await fetch("http://127.0.0.1:8000/chat", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({
+                    message: text,
+                    session_id: session_id
+                })
+            });
+
+            const data = await res.json();
+            chatDiv.innerHTML += "<p><b>Bot:</b> " + data.reply + "</p>";
+            chatDiv.scrollTop = chatDiv.scrollHeight;
+        }
+    </script>
+</body>
+</html>
